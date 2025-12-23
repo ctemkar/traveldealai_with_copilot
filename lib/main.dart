@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 // import 'package:firebase_core/firebase_core.dart';
 import 'providers/flight_provider.dart';
-import 'screens/search_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,7 +47,7 @@ class TravelDealAIApp extends StatelessWidget {
             ),
           ),
         ),
-        home: const SearchScreen(),
+        home: const HomeScreen(),
       ),
     );
   }

@@ -18,6 +18,10 @@ const consumer = kafka.consumer({ groupId: 'travel-deal-ai-group' });
 let isProducerConnected = false;
 
 async function publishPriceUpdate(event) {
+  if (!process.env.CONFLUENT_BOOTSTRAP_SERVER || process.env.CONFLUENT_BOOTSTRAP_SERVER.includes('your_')) {
+    console.warn('Kafka not configured. Skipping publish.');
+    return;
+  }
   if (!isProducerConnected) {
     await producer.connect();
     isProducerConnected = true;

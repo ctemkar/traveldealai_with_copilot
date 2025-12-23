@@ -45,15 +45,24 @@ class FlexibleDatesGrid extends StatelessWidget {
       if (isBizSearch) targetClass = 'BUSINESS';
       if (isPremSearch) targetClass = 'PREMIUM_ECONOMY';
 
-      final targetPrices = prices.values
-          .map((m) => m[targetClass])
-          .where((p) => p != null)
-          .cast<double>()
-          .toList();
+      final heatmapScores = prices.values.map((m) {
+        final main = m[targetClass];
+        if (main == null) return null;
+        
+        // Tie-breaker logic: if main prices are equal, use the lower class as a secondary factor
+        if (isBizSearch) {
+          final secondary = m['PREMIUM_ECONOMY'] ?? m['ECONOMY'] ?? main;
+          return main + (secondary * 0.001);
+        } else if (isPremSearch) {
+          final secondary = m['ECONOMY'] ?? main;
+          return main + (secondary * 0.001);
+        }
+        return main;
+      }).where((s) => s != null).cast<double>().toList();
           
-      if (targetPrices.isNotEmpty) {
-        minPrice = targetPrices.reduce((a, b) => a < b ? a : b);
-        maxPrice = targetPrices.reduce((a, b) => a > b ? a : b);
+      if (heatmapScores.isNotEmpty) {
+        minPrice = heatmapScores.reduce((a, b) => a < b ? a : b);
+        maxPrice = heatmapScores.reduce((a, b) => a > b ? a : b);
       }
     }
 
@@ -212,7 +221,24 @@ class FlexibleDatesGrid extends StatelessWidget {
                         targetClass = 'PREMIUM_ECONOMY';
                       }
                       
-                      final heatmapPrice = priceMap?[targetClass] ?? mainPrice;
+                      final basePrice = priceMap?[targetClass] ?? mainPrice;
+                      double? heatmapPrice;
+                      if (basePrice != null) {
+                        if (isBizSearch) {
+                          final secondary = businessPrice != null 
+                              ? (premiumPrice ?? economyPrice ?? businessPrice!) 
+                              : basePrice;
+                          heatmapPrice = basePrice + (secondary * 0.001);
+                        } else if (isPremSearch) {
+                          final secondary = premiumPrice != null 
+                              ? (economyPrice ?? premiumPrice!) 
+                              : basePrice;
+                          heatmapPrice = basePrice + (secondary * 0.001);
+                        } else {
+                          heatmapPrice = basePrice;
+                        }
+                      }
+
                       final isBestDeal = heatmapPrice != null && minPrice != null && heatmapPrice == minPrice;
                       
                       Color bgColor = Colors.white;
@@ -331,6 +357,7 @@ class FlexibleDatesGrid extends StatelessWidget {
       final formatter = NumberFormat('#,###');
       final formattedPrice = formatter.format(price.floor());
       final isBiz = label == 'Biz';
+      final isPrem = label == 'Prem';
       
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 1),
@@ -340,18 +367,22 @@ class FlexibleDatesGrid extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: isBiz ? 12 : (isPrimary ? 9 : 8),
-                color: isBiz ? const Color(0xFF9C27B0) : (isPrimary ? Colors.black87 : Colors.grey.shade600),
-                fontWeight: isBiz || isPrimary ? FontWeight.bold : FontWeight.normal,
+                fontSize: isBiz ? 12 : (isPrem ? 11 : (isPrimary ? 9 : 8)),
+                color: isBiz 
+                    ? const Color(0xFF9C27B0) 
+                    : (isPrem ? Colors.indigo : (isPrimary ? Colors.black87 : Colors.grey.shade600)),
+                fontWeight: isBiz || isPrem || isPrimary ? FontWeight.bold : FontWeight.normal,
               ),
             ),
             const SizedBox(width: 4),
             Text(
               '$currencySymbol$formattedPrice',
               style: TextStyle(
-                fontWeight: isBiz || isPrimary ? FontWeight.bold : FontWeight.normal,
-                color: isBiz ? const Color(0xFF9C27B0) : (isPrimary ? Colors.black : Colors.black54),
-                fontSize: isBiz ? 15 : (isPrimary ? 11 : 9),
+                fontWeight: isBiz || isPrem || isPrimary ? FontWeight.bold : FontWeight.normal,
+                color: isBiz 
+                    ? const Color(0xFF9C27B0) 
+                    : (isPrem ? Colors.indigo : (isPrimary ? Colors.black : Colors.black54)),
+                fontSize: isBiz ? 15 : (isPrem ? 13 : (isPrimary ? 11 : 9)),
               ),
             ),
           ],

@@ -1,4 +1,6 @@
 
+import 'package:flutter/foundation.dart';
+
 void main() {
   final origin = 'BOM';
   final destination = 'LHR';
@@ -6,5 +8,5 @@ void main() {
   
   final url = 'https://www.airindia.com/in/en/book/search-flights.html?tripType=O&origin=$origin&destination=$destination&departureDate=$date&cabinClass=Business';
   
-  print('Generated URL: $url');
+  debugPrint('Generated URL: $url');
 }

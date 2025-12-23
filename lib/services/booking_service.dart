@@ -93,7 +93,7 @@ class BookingService {
     // Map of airline codes to their search page or home page
     final Map<String, String> airlineUrls = {
       '6E': 'https://www.goindigo.in/booking/search?from=$origin&to=$destination&departureDate=$date&adults=1',
-      'AI': 'https://www.airindia.com/in/en/book/search-flights.html?tripType=O&from=$origin&to=$destination&departureDate=$date&adults=1&cabinClass=Business',
+      'AI': 'https://www.airindia.com/in/en/book/search-flights.html?tripType=O&origin=$origin&destination=$destination&departureDate=$date&adults=1&cabinClass=Business',
       'TG': 'https://www.thaiairways.com/en/book/index.page?origin=$origin&destination=$destination&departureDate=$date&cabinClass=business',
       'UK': 'https://www.airvistara.com/in/en/plan-and-book/flight-booking?origin=$origin&destination=$destination&departureDate=$date&cabinClass=business',
       'EK': 'https://www.emirates.com/english/book/flights/search-results/?departureDate=$date&origin=$origin&destination=$destination&cabinClass=business',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import '../models/flight_model.dart';
 import '../data/airlines.dart';
 import '../services/booking_service.dart';
@@ -139,7 +140,7 @@ class _FlightResultCardState extends State<FlightResultCard> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(title, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold, fontSize: 11)),
+              Text(title, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.bold, fontSize: 12)),
               const SizedBox(height: 8),
               const Text('Not Available', style: TextStyle(color: Colors.grey, fontSize: 10)),
             ],
@@ -181,7 +182,7 @@ class _FlightResultCardState extends State<FlightResultCard> {
                     style: TextStyle(
                       color: Colors.white, 
                       fontWeight: FontWeight.bold, 
-                      fontSize: type == 'Business' ? 14 : 12
+                      fontSize: (type == 'Business' || type == 'Premium') ? 14 : 12
                     ),
                   ),
                   Column(
@@ -192,7 +193,7 @@ class _FlightResultCardState extends State<FlightResultCard> {
                         style: TextStyle(
                           color: Colors.white, 
                           fontWeight: FontWeight.bold, 
-                          fontSize: type == 'Business' ? 20 : 16
+                          fontSize: (type == 'Business' || type == 'Premium') ? 20 : 16
                         ),
                       ),
                       if (type == 'Business')
@@ -541,17 +542,34 @@ class _FlightResultCardState extends State<FlightResultCard> {
                   style: TextStyle(fontSize: 10, color: Colors.blue, fontWeight: FontWeight.bold),
                 ),
               ),
-              TextButton.icon(
-                onPressed: () {
-                  final details = _getFlightDetailsText(offer!);
-                  Clipboard.setData(ClipboardData(text: details));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Flight details copied to clipboard')),
-                  );
-                },
-                icon: const Icon(Icons.copy, size: 14),
-                label: const Text('Copy Details', style: TextStyle(fontSize: 10)),
-                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () {
+                      final details = _getFlightDetailsText(offer!);
+                      Clipboard.setData(ClipboardData(text: details));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Flight details copied to clipboard')),
+                      );
+                    },
+                    icon: const Icon(Icons.copy, size: 14),
+                    label: const Text('Copy', style: TextStyle(fontSize: 10)),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton.icon(
+                    onPressed: () {
+                      final details = _getFlightDetailsText(offer!);
+                      Share.share(
+                        details, 
+                        subject: 'Flight Deal: ${offer.itineraries.first.segments.first.departure.iataCode} to ${offer.itineraries.first.segments.last.arrival.iataCode}'
+                      );
+                    },
+                    icon: const Icon(Icons.share, size: 14),
+                    label: const Text('Share', style: TextStyle(fontSize: 10)),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  ),
+                ],
               ),
             ],
           ),

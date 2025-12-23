@@ -120,6 +120,18 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  Future<void> _deleteRecentSearch(int index) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      setState(() {
+        _recentSearches.removeAt(index);
+      });
+      await prefs.setString('recent_searches', json.encode(_recentSearches));
+    } catch (e) {
+      debugPrint('Error deleting search: $e');
+    }
+  }
+
   void _useRecentSearch(Map<String, dynamic> search) {
     debugPrint('Using recent search: $search');
     setState(() {
@@ -317,10 +329,21 @@ class _SearchScreenState extends State<SearchScreen> {
                         controller: controller,
                         focusNode: focusNode,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Origin (City or Airport)',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.flight_takeoff),
+                          border: const OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.flight_takeoff),
+                          suffixIcon: controller.text.isNotEmpty 
+                            ? IconButton(
+                                icon: const Icon(Icons.clear, size: 20),
+                                onPressed: () {
+                                  setState(() {
+                                    controller.clear();
+                                    _origin = '';
+                                  });
+                                },
+                              )
+                            : null,
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -370,7 +393,25 @@ class _SearchScreenState extends State<SearchScreen> {
                       _origin = suggestion['iataCode']!;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: IconButton(
+                      icon: const Icon(Icons.swap_vert, color: Colors.blue),
+                      tooltip: 'Swap Origin and Destination',
+                      onPressed: () {
+                        setState(() {
+                          final tempText = _originController.text;
+                          _originController.text = _destinationController.text;
+                          _destinationController.text = tempText;
+                          
+                          final tempCode = _origin;
+                          _origin = _destination;
+                          _destination = tempCode;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   TypeAheadField<Map<String, String>>(
                     controller: _destinationController,
                     suggestionsCallback: (pattern) async {
@@ -423,10 +464,21 @@ class _SearchScreenState extends State<SearchScreen> {
                         controller: controller,
                         focusNode: focusNode,
                         textCapitalization: TextCapitalization.characters,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Destination (City or Airport)',
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(Icons.flight_land),
+                          border: const OutlineInputBorder(),
+                          prefixIcon: const Icon(Icons.flight_land),
+                          suffixIcon: controller.text.isNotEmpty 
+                            ? IconButton(
+                                icon: const Icon(Icons.clear, size: 20),
+                                onPressed: () {
+                                  setState(() {
+                                    controller.clear();
+                                    _destination = '';
+                                  });
+                                },
+                              )
+                            : null,
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -720,7 +772,16 @@ class _SearchScreenState extends State<SearchScreen> {
                       subtitle: Text(
                         '${dep.day}/${dep.month}/${dep.year}${search['returnDate'] != null ? ' - ${DateTime.parse(search['returnDate']).day}/${DateTime.parse(search['returnDate']).month}/${DateTime.parse(search['returnDate']).year}' : ''}',
                       ),
-                      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+                            onPressed: () => _deleteRecentSearch(index),
+                          ),
+                          const Icon(Icons.arrow_forward_ios, size: 16),
+                        ],
+                      ),
                       onTap: () => _useRecentSearch(search),
                     ),
                   );

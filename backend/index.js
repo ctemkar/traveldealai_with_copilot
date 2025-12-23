@@ -72,5 +72,9 @@ async function runConsumer() {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Backend running on port ${PORT}`);
-  runConsumer().catch(console.error);
+  if (process.env.CONFLUENT_BOOTSTRAP_SERVER && !process.env.CONFLUENT_BOOTSTRAP_SERVER.includes('your_')) {
+    runConsumer().catch(err => console.error('Kafka Consumer Error:', err));
+  } else {
+    console.warn('Kafka not configured. Skipping consumer.');
+  }
 });
