@@ -29,3 +29,4 @@ TravelDealAI is a Flutter application designed to help users find the best fligh
 - Firebase (configured)
 - Amadeus API (placeholder)
 # travel_deal_ai_with_copillot
+# traveldealai_with_copilot
