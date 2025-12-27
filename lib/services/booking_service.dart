@@ -93,7 +93,7 @@ class BookingService {
     // Map of airline codes to their search page or home page
     final Map<String, String> airlineUrls = {
       '6E': 'https://www.goindigo.in/booking/search?from=$origin&to=$destination&departureDate=$date&adults=1',
-      'AI': 'https://www.airindia.com/in/en/book/search-flights.html?tripType=O&origin=$origin&destination=$destination&departureDate=$date&adults=1&cabinClass=Business',
+      'AI': 'https://www.airindia.com/in/en/book/search-flights.html?tripType=O&from=$origin&to=$destination&departureDate=$date&adults=1&cabinClass=Business',
       'TG': 'https://www.thaiairways.com/en/book/index.page?origin=$origin&destination=$destination&departureDate=$date&cabinClass=business',
       'UK': 'https://www.airvistara.com/in/en/plan-and-book/flight-booking?origin=$origin&destination=$destination&departureDate=$date&cabinClass=business',
       'EK': 'https://www.emirates.com/english/book/flights/search-results/?departureDate=$date&origin=$origin&destination=$destination&cabinClass=business',
@@ -156,23 +156,13 @@ class BookingService {
         }
       }
 
-      // Use the more reliable "flt" hash format if possible, or a clean search URL
-      // Format: https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI1LTEyLTIyKABqBwgBEgNCS0tyBwgBEgNCT00aHhIKMjAyNS0xMi0yNigAagfIAhIDQk9NcgcIARIDQktLAAUgBcAGCAQsI____________AZgBAQ
-      // Since generating tfs is hard, we use the query format but with better parameters
+      // Use a more reliable query format for Google Flights
+      final returnPart = offer.itineraries.length > 1 
+          ? ' returning ${offer.itineraries[1].segments.first.departure.at.split('T')[0]}' 
+          : '';
+      final query = 'flights from $origin to $destination on $date$returnPart in ${cabin.replaceAll('_', ' ')} class';
       
-      String url = 'https://www.google.com/travel/flights/search?q=flights+from+$origin+to+$destination+on+$date';
-      
-      if (offer.itineraries.length > 1) {
-        final returnDate = offer.itineraries[1].segments.first.departure.at.split('T')[0];
-        url += '+returning+$returnDate';
-      }
-      
-      url += '+in+${cabin.replaceAll('_', '+')}+class';
-      
-      // Add currency if available
-      url += '&curr=${offer.price.currency}';
-
-      return Uri.encodeFull(url);
+      return 'https://www.google.com/travel/flights/search?q=${Uri.encodeComponent(query)}&curr=${offer.price.currency}';
     } catch (e) {
       return 'https://www.google.com/travel/flights';
     }

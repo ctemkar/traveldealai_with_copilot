@@ -36,6 +36,7 @@ class FlexibleDatesGrid extends StatelessWidget {
 
     double? minPrice;
     double? maxPrice;
+    double? minMainPrice;
     
     if (prices.isNotEmpty) {
       final isBizSearch = travelClass == 'BUSINESS' || travelClass == 'FIRST';
@@ -45,17 +46,24 @@ class FlexibleDatesGrid extends StatelessWidget {
       if (isBizSearch) targetClass = 'BUSINESS';
       if (isPremSearch) targetClass = 'PREMIUM_ECONOMY';
 
+      final mainPrices = prices.values.map((m) => m[targetClass]).where((p) => p != null).cast<double>().toList();
+      if (mainPrices.isNotEmpty) {
+        minMainPrice = mainPrices.reduce((a, b) => a < b ? a : b);
+      }
+
       final heatmapScores = prices.values.map((m) {
         final main = m[targetClass];
         if (main == null) return null;
         
         // Tie-breaker logic: if main prices are equal, use the lower class as a secondary factor
         if (isBizSearch) {
-          final secondary = m['PREMIUM_ECONOMY'] ?? m['ECONOMY'] ?? main;
-          return main + (secondary * 0.001);
+          // Use Premium Economy as primary tie-breaker, then Economy
+          final p = m['PREMIUM_ECONOMY'] ?? 1000000.0;
+          final e = m['ECONOMY'] ?? 1000000.0;
+          return main + (p * 0.0001) + (e * 0.0000001);
         } else if (isPremSearch) {
-          final secondary = m['ECONOMY'] ?? main;
-          return main + (secondary * 0.001);
+          final secondary = m['ECONOMY'] ?? 1000000.0;
+          return main + (secondary * 0.0001);
         }
         return main;
       }).where((s) => s != null).cast<double>().toList();
@@ -133,7 +141,7 @@ class FlexibleDatesGrid extends StatelessWidget {
                             date.day == departureDate!.day;
                         return Container(
                           width: 70,
-                          height: 124,
+                          height: 147,
                           margin: const EdgeInsets.only(bottom: 2),
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
@@ -168,7 +176,7 @@ class FlexibleDatesGrid extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 7,
-                      childAspectRatio: 0.75,
+                      childAspectRatio: 0.65,
                       crossAxisSpacing: 2,
                       mainAxisSpacing: 2,
                     ),
@@ -225,30 +233,32 @@ class FlexibleDatesGrid extends StatelessWidget {
                       double? heatmapPrice;
                       if (basePrice != null) {
                         if (isBizSearch) {
-                          final secondary = businessPrice != null 
-                              ? (premiumPrice ?? economyPrice ?? businessPrice!) 
-                              : basePrice;
-                          heatmapPrice = basePrice + (secondary * 0.001);
+                          final p = priceMap?['PREMIUM_ECONOMY'] ?? 1000000.0;
+                          final e = priceMap?['ECONOMY'] ?? 1000000.0;
+                          heatmapPrice = basePrice + (p * 0.0001) + (e * 0.0000001);
                         } else if (isPremSearch) {
-                          final secondary = premiumPrice != null 
-                              ? (economyPrice ?? premiumPrice!) 
-                              : basePrice;
-                          heatmapPrice = basePrice + (secondary * 0.001);
+                          final secondary = priceMap?['ECONOMY'] ?? 1000000.0;
+                          heatmapPrice = basePrice + (secondary * 0.0001);
                         } else {
                           heatmapPrice = basePrice;
                         }
                       }
 
                       final isBestDeal = heatmapPrice != null && minPrice != null && heatmapPrice == minPrice;
+                      final isGoodDeal = basePrice != null && minMainPrice != null && basePrice == minMainPrice;
                       
                       Color bgColor = Colors.white;
                       if (heatmapPrice != null && minPrice != null && maxPrice != null) {
-                        if (minPrice == maxPrice) {
+                        if (isBestDeal) {
+                          bgColor = Colors.green.shade400; // Dark green for the absolute best deal
+                        } else if (isGoodDeal) {
+                          bgColor = Colors.green.shade100; // Light green for others with same base price
+                        } else if (minPrice == maxPrice) {
                            bgColor = Colors.green.shade100;
                         } else {
                           final ratio = (heatmapPrice - minPrice) / (maxPrice - minPrice);
                           if (ratio < 0.3) {
-                            bgColor = Color.lerp(Colors.green.shade300, Colors.green.shade100, ratio / 0.3)!;
+                            bgColor = Color.lerp(Colors.green.shade200, Colors.green.shade50, ratio / 0.3)!;
                           } else if (ratio < 0.7) {
                             bgColor = Color.lerp(Colors.yellow.shade100, Colors.orange.shade100, (ratio - 0.3) / 0.4)!;
                           } else {
@@ -269,9 +279,15 @@ class FlexibleDatesGrid extends StatelessWidget {
                               final p = premiumPrice ?? double.infinity;
                               final b = businessPrice ?? double.infinity;
                               
-                              if (b <= e && b <= p && b != double.infinity) {
+                              // Use tie-breaker logic for suggestion to match heatmap
+                              // Consistent with heatmapScores calculation
+                              final scoreB = b == double.infinity ? double.infinity : b + (p == double.infinity ? 1000000.0 : p) * 0.0001 + (e == double.infinity ? 1000000.0 : e) * 0.0000001;
+                              final scoreP = p == double.infinity ? double.infinity : p + (e == double.infinity ? 1000000.0 : e) * 0.0001;
+                              final scoreE = e;
+
+                              if (scoreB <= scoreP && scoreB <= scoreE && b != double.infinity) {
                                 suggestedClass = 'BUSINESS';
-                              } else if (p <= e && p <= b && p != double.infinity) {
+                              } else if (scoreP <= scoreE && scoreP <= scoreB && p != double.infinity) {
                                 suggestedClass = 'PREMIUM_ECONOMY';
                               } else if (e != double.infinity) {
                                 suggestedClass = 'ECONOMY';
@@ -367,7 +383,7 @@ class FlexibleDatesGrid extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: isBiz ? 12 : (isPrem ? 11 : (isPrimary ? 9 : 8)),
+                fontSize: isBiz ? 14 : (isPrem ? 13 : (isPrimary ? 11 : 10)),
                 color: isBiz 
                     ? const Color(0xFF9C27B0) 
                     : (isPrem ? Colors.indigo : (isPrimary ? Colors.black87 : Colors.grey.shade600)),
@@ -382,7 +398,7 @@ class FlexibleDatesGrid extends StatelessWidget {
                 color: isBiz 
                     ? const Color(0xFF9C27B0) 
                     : (isPrem ? Colors.indigo : (isPrimary ? Colors.black : Colors.black54)),
-                fontSize: isBiz ? 15 : (isPrem ? 13 : (isPrimary ? 11 : 9)),
+                fontSize: isBiz ? 18 : (isPrem ? 16 : (isPrimary ? 14 : 12)),
               ),
             ),
           ],

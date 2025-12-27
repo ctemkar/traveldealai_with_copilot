@@ -4,7 +4,8 @@ require('dotenv').config();
 const amadeus = new Amadeus({
   clientId: process.env.AMADEUS_CLIENT_ID,
   clientSecret: process.env.AMADEUS_CLIENT_SECRET,
-  hostname: process.env.AMADEUS_BASE_URL ? process.env.AMADEUS_BASE_URL.replace('https://', '') : 'test.api.amadeus.com'
+  // Use production flag instead of hostname for better SDK compatibility
+  production: process.env.AMADEUS_BASE_URL ? !process.env.AMADEUS_BASE_URL.includes('test') : false
 });
 
 async function searchFlights({ origin, destination, departureDate, returnDate, adults = 1, travelClass, max = 10, nonStop = false, currencyCode }) {

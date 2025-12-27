@@ -454,8 +454,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                           });
                           _performFlightUpdate();
                         },
-                        selectedColor: Colors.purple.withValues(alpha: 0.2),
-                        checkmarkColor: Colors.purple,
+                        selectedColor: Colors.green.withValues(alpha: 0.2),
+                        checkmarkColor: Colors.green,
                       ),
                     ],
                   ),

@@ -182,7 +182,7 @@ class _FlightResultCardState extends State<FlightResultCard> {
                     style: TextStyle(
                       color: Colors.white, 
                       fontWeight: FontWeight.bold, 
-                      fontSize: (type == 'Business' || type == 'Premium') ? 14 : 12
+                      fontSize: (type == 'Business' || type == 'Premium') ? 18 : 12
                     ),
                   ),
                   Column(
@@ -193,7 +193,7 @@ class _FlightResultCardState extends State<FlightResultCard> {
                         style: TextStyle(
                           color: Colors.white, 
                           fontWeight: FontWeight.bold, 
-                          fontSize: (type == 'Business' || type == 'Premium') ? 20 : 16
+                          fontSize: (type == 'Business' || type == 'Premium') ? 28 : 16
                         ),
                       ),
                       if (type == 'Business')
@@ -560,6 +560,7 @@ class _FlightResultCardState extends State<FlightResultCard> {
                   TextButton.icon(
                     onPressed: () {
                       final details = _getFlightDetailsText(offer!);
+                      // ignore: deprecated_member_use
                       Share.share(
                         details, 
                         subject: 'Flight Deal: ${offer.itineraries.first.segments.first.departure.iataCode} to ${offer.itineraries.first.segments.last.arrival.iataCode}'

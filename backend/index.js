@@ -30,7 +30,11 @@ app.get('/api/search', async (req, res) => {
     
     res.json(results);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error('Search Error:', error);
+    res.status(500).json({ 
+      error: error.message || 'Unknown search error',
+      details: error.description || error.code || null
+    });
   }
 });
 
