@@ -139,30 +139,13 @@ class BookingService {
     try {
       final itinerary = offer.itineraries.first;
       final firstSegment = itinerary.segments.first;
-      final lastSegment = itinerary.segments.last;
       
       final origin = firstSegment.departure.iataCode;
-      final destination = lastSegment.arrival.iataCode;
-      final date = firstSegment.departure.at.split('T')[0];
+      final destination = itinerary.segments.last.arrival.iataCode;
       
-      String cabin = 'economy';
-      if (offer.travelerPricings.isNotEmpty && 
-          offer.travelerPricings.first.fareDetailsBySegment.isNotEmpty) {
-        final amadeusCabin = offer.travelerPricings.first.fareDetailsBySegment.first.cabin;
-        switch (amadeusCabin) {
-          case 'PREMIUM_ECONOMY': cabin = 'premium_economy'; break;
-          case 'BUSINESS': cabin = 'business'; break;
-          case 'FIRST': cabin = 'first'; break;
-        }
-      }
-
-      // Use a more reliable query format for Google Flights
-      final returnPart = offer.itineraries.length > 1 
-          ? ' returning ${offer.itineraries[1].segments.first.departure.at.split('T')[0]}' 
-          : '';
-      final query = 'flights from $origin to $destination on $date$returnPart in ${cabin.replaceAll('_', ' ')} class';
-      
-      return 'https://www.google.com/travel/flights/search?q=${Uri.encodeComponent(query)}&curr=${offer.price.currency}';
+      // Just open Google Flights with the route - users can adjust dates/class there
+      // This is more reliable than trying to encode the complex Google Flights URL format
+      return 'https://www.google.com/travel/flights?q=Flights%20from%20$origin%20to%20$destination&curr=${offer.price.currency}';
     } catch (e) {
       return 'https://www.google.com/travel/flights';
     }

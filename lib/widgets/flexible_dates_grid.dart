@@ -376,32 +376,36 @@ class FlexibleDatesGrid extends StatelessWidget {
       final isPrem = label == 'Prem';
       
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 1),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: isBiz ? 14 : (isPrem ? 13 : (isPrimary ? 11 : 10)),
-                color: isBiz 
-                    ? const Color(0xFF9C27B0) 
-                    : (isPrem ? Colors.indigo : (isPrimary ? Colors.black87 : Colors.grey.shade600)),
-                fontWeight: isBiz || isPrem || isPrimary ? FontWeight.bold : FontWeight.normal,
+        padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: isBiz ? 14 : (isPrem ? 13 : (isPrimary ? 11 : 10)),
+                  color: isBiz 
+                      ? const Color(0xFF9C27B0) 
+                      : (isPrem ? Colors.indigo : (isPrimary ? Colors.black87 : Colors.grey.shade600)),
+                  fontWeight: isBiz || isPrem || isPrimary ? FontWeight.bold : FontWeight.normal,
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              '$currencySymbol$formattedPrice',
-              style: TextStyle(
-                fontWeight: isBiz || isPrem || isPrimary ? FontWeight.bold : FontWeight.normal,
-                color: isBiz 
-                    ? const Color(0xFF9C27B0) 
-                    : (isPrem ? Colors.indigo : (isPrimary ? Colors.black : Colors.black54)),
-                fontSize: isBiz ? 18 : (isPrem ? 16 : (isPrimary ? 14 : 12)),
+              const SizedBox(width: 4),
+              Text(
+                '$currencySymbol$formattedPrice',
+                style: TextStyle(
+                  fontWeight: isBiz || isPrem || isPrimary ? FontWeight.bold : FontWeight.normal,
+                  color: isBiz 
+                      ? const Color(0xFF9C27B0) 
+                      : (isPrem ? Colors.indigo : (isPrimary ? Colors.black : Colors.black54)),
+                  fontSize: isBiz ? 18 : (isPrem ? 16 : (isPrimary ? 14 : 12)),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     } else if (isLoading) {
