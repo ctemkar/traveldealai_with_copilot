@@ -14,6 +14,11 @@ class FlightProvider with ChangeNotifier {
   List<FlightOffer> _flightOffers = [];
   Map<String, Map<String, double>> _flexiblePrices = {};
   String _currency = 'USD';
+  
+  // One-way hack tracking
+  List<FlightOffer> _outboundOneWay = [];
+  List<FlightOffer> _returnOneWay = [];
+  bool _isCheckingOneWayHacks = false;
 
   FlightProvider() {
     _loadCurrency();
@@ -25,6 +30,11 @@ class FlightProvider with ChangeNotifier {
   List<FlightOffer> get flightOffers => _flightOffers;
   Map<String, Map<String, double>> get flexiblePrices => _flexiblePrices;
   String get currency => _currency;
+  
+  // One-way hack getters
+  List<FlightOffer> get outboundOneWay => _outboundOneWay;
+  List<FlightOffer> get returnOneWay => _returnOneWay;
+  bool get isCheckingOneWayHacks => _isCheckingOneWayHacks;
 
   Future<void> _loadCurrency() async {
     final prefs = await SharedPreferences.getInstance();

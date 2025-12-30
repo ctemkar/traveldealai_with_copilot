@@ -24,6 +24,7 @@ class _SearchScreenState extends State<SearchScreen> {
   String _destination = '';
   DateTime _departureDate = DateTime.now().add(const Duration(days: 1));
   DateTime? _returnDate;
+  bool _isOneWay = false;
   String _travelClass = 'BUSINESS';
   List<Map<String, dynamic>> _recentSearches = [];
 
@@ -90,6 +91,7 @@ class _SearchScreenState extends State<SearchScreen> {
         'destination': destination,
         'departureDate': dep.toIso8601String(),
         'returnDate': ret?.toIso8601String(),
+        'isOneWay': ret == null,
         'travelClass': cls,
         'timestamp': DateTime.now().toIso8601String(),
       };
@@ -142,8 +144,10 @@ class _SearchScreenState extends State<SearchScreen> {
       _departureDate = DateTime.parse(search['departureDate']);
       if (search['returnDate'] != null) {
         _returnDate = DateTime.parse(search['returnDate']);
+        _isOneWay = false;
       } else {
         _returnDate = null;
+        _isOneWay = true;
       }
       _travelClass = search['travelClass'] ?? 'BUSINESS';
     });
@@ -529,6 +533,96 @@ class _SearchScreenState extends State<SearchScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
+                  // One-way toggle
+                  Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _isOneWay = false;
+                                if (_returnDate == null) {
+                                  _returnDate = _departureDate.add(const Duration(days: 7));
+                                }
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: !_isOneWay ? Colors.blue : Colors.transparent,
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(4),
+                                  bottomLeft: Radius.circular(4),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.swap_horiz,
+                                    color: !_isOneWay ? Colors.white : Colors.grey,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Round Trip',
+                                    style: TextStyle(
+                                      color: !_isOneWay ? Colors.white : Colors.grey,
+                                      fontWeight: !_isOneWay ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _isOneWay = true;
+                                _returnDate = null;
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: _isOneWay ? Colors.blue : Colors.transparent,
+                                borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(4),
+                                  bottomRight: Radius.circular(4),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.arrow_forward,
+                                    color: _isOneWay ? Colors.white : Colors.grey,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'One Way',
+                                    style: TextStyle(
+                                      color: _isOneWay ? Colors.white : Colors.grey,
+                                      fontWeight: _isOneWay ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -702,7 +796,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               origin: _origin,
                               destination: _destination,
                               departureDate: _departureDate,
-                              returnDate: _returnDate,
+                              returnDate: _isOneWay ? null : _returnDate,
                               travelClass: _travelClass,
                             ),
                           ),
