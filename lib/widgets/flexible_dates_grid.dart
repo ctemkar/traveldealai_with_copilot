@@ -140,13 +140,13 @@ class FlexibleDatesGrid extends StatelessWidget {
                             date.month == departureDate!.month && 
                             date.day == departureDate!.day;
                         return Container(
-                          width: 70,
+                          width: 60,
                           height: 147,
                           margin: const EdgeInsets.only(bottom: 2),
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE3F2FD),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: isSelected ? Colors.blue.shade700 : Colors.blue.shade200,
                               width: isSelected ? 2 : 1,
@@ -157,7 +157,7 @@ class FlexibleDatesGrid extends StatelessWidget {
                               DateFormat('MMM d').format(date),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 10,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                 color: isSelected ? Colors.blue.shade700 : Colors.black87,
                               ),
